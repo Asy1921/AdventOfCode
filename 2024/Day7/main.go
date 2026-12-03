@@ -37,7 +37,7 @@ func readInput() {
 }
 
 var validityCheck bool = false
-
+// insane dude even the keyboard is so cool, i still think your mechanical keyboard is muchh better also maybe accuracy??? this is kinda 
 func main() {
 	readInput()
 	sum := 0
