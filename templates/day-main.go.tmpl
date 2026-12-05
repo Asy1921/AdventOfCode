@@ -1,0 +1,93 @@
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+	"strconv"
+	"strings"
+)
+
+type Input struct {
+	Raw    string
+	Lines  []string
+	Blocks [][]string
+}
+
+func readInput(path string) (Input, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return Input{}, err
+	}
+	raw := strings.ReplaceAll(string(data), "\r\n", "\n")
+	input := Input{Raw: raw}
+	if raw == "" {
+		return input, nil
+	}
+	// Remove only the final line terminator, preserving spaces and blank lines.
+	input.Lines = strings.Split(strings.TrimSuffix(raw, "\n"), "\n")
+
+	var block []string
+	for _, line := range input.Lines {
+		if strings.TrimSpace(line) == "" {
+			if len(block) > 0 {
+				input.Blocks = append(input.Blocks, block)
+				block = nil
+			}
+			continue
+		}
+		block = append(block, line)
+	}
+	if len(block) > 0 {
+		input.Blocks = append(input.Blocks, block)
+	}
+	return input, nil
+}
+
+func (input Input) Tokens() []string {
+	return strings.Fields(input.Raw)
+}
+
+// Integers accepts whitespace-separated integers, not coordinates or CSV.
+func (input Input) Integers() ([]int64, error) {
+	tokens := input.Tokens()
+	numbers := make([]int64, 0, len(tokens))
+	for i, token := range tokens {
+		number, err := strconv.ParseInt(token, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("integer token %d (%q): %w", i+1, token, err)
+		}
+		numbers = append(numbers, number)
+	}
+	return numbers, nil
+}
+
+func (input Input) Grid() ([][]rune, error) {
+	grid := make([][]rune, 0, len(input.Lines))
+	width := 0
+	for i, line := range input.Lines {
+		row := []rune(line)
+		if len(row) == 0 {
+			return nil, fmt.Errorf("grid row %d is empty", i+1)
+		}
+		if i == 0 {
+			width = len(row)
+		} else if len(row) != width {
+			return nil, fmt.Errorf("grid row %d has width %d, expected %d", i+1, len(row), width)
+		}
+		grid = append(grid, row)
+	}
+	return grid, nil
+}
+
+func main() {
+	path := "Input.txt"
+	if len(os.Args) > 1 {
+		path = os.Args[1]
+	}
+	input, err := readInput(path)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Print(input.Raw)
+}
